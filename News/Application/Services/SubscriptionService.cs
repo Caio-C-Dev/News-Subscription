@@ -19,7 +19,7 @@ namespace News.Application.Services
             var active = _repository.GetActiveByUser(userId);
 
             if (active != null)
-                throw new Exception("User already has an active subscription.");
+                throw new InvalidOperationException("User already has an active subscription.");
 
             var subscription = Subscription.Create(userId, plan);
 

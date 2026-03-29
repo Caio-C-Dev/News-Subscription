@@ -1,6 +1,6 @@
 ﻿namespace News.Infra.Repositories
 {
-    public class SubscriptionRepository
+    public class IUserRepository
     {
     }
 }
