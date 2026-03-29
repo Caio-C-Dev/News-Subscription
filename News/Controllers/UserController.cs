@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Mvc;
-using News.Application.Services.Interface;
+using News.Application.Interface;
 
 namespace News.Controllers
 {

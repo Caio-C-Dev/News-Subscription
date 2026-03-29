@@ -1,4 +1,4 @@
-﻿namespace News.Application.Services.Interface
+﻿namespace News.Application.Interface
 {
     public interface IUserService
     {

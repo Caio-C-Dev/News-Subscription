@@ -1,6 +1,8 @@
 ﻿namespace News.Domain.Enums
 {
-    public class PlanType
+    public enum PlanType
     {
+        Monthly,
+        Yearly
     }
 }

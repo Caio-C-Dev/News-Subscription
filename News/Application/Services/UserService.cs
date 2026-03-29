@@ -1,4 +1,4 @@
-﻿using News.Application.Services.Interface;
+﻿using News.Application.Interface;
 
 namespace News.Application.Services
 {
