@@ -1,0 +1,38 @@
+@{
+    ViewData["Title"] = "Inicio";
+    var userEmail = ViewBag.UserEmail as string;
+}
+
+<div class="mb-4">
+    <h1 class="h3">Bem-vindo</h1>
+    @if (!string.IsNullOrWhiteSpace(userEmail))
+    {
+        <p class="text-muted">Usuario logado: <strong>@userEmail</strong></p>
+    }
+    else
+    {
+        <p class="text-muted">Selecione um plano para continuar.</p>
+    }
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card h-100 border-primary">
+            <div class="card-body d-flex flex-column">
+                <h2 class="h5">Plano Mensal</h2>
+                <p class="text-muted">Ideal para quem quer flexibilidade e pagamento mes a mes.</p>
+                <button class="btn btn-outline-primary mt-auto" type="button">Escolher Mensal</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100 border-success">
+            <div class="card-body d-flex flex-column">
+                <h2 class="h5">Plano Anual</h2>
+                <p class="text-muted">Melhor custo-beneficio para contratos de longo prazo.</p>
+                <button class="btn btn-outline-success mt-auto" type="button">Escolher Anual</button>
+            </div>
+        </div>
+    </div>
+</div>
