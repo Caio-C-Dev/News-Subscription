@@ -1,10 +1,10 @@
 @{
-    ViewData["Title"] = "Inicio";
+    ViewData["Title"] = "Contratar";
     var userEmail = ViewBag.UserEmail as string;
 }
 
 <div class="mb-4">
-    <h1 class="h3">Bem-vindo</h1>
+    <h1 class="h3">Escolha seu plano</h1>
     @if (!string.IsNullOrWhiteSpace(userEmail))
     {
         <p class="text-muted">Usuario logado: <strong>@userEmail</strong></p>

@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity.Data;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using News.Application.Interface;
 using News.Data;
 using News.Domain.Entities;
@@ -25,7 +24,7 @@ namespace News.Controllers
         {
             try
             {
-                var token = _userService.Login(request.Email, request.Password);
+                var token = _userService.Login(request.Login, request.Password);
                 return Ok(new { Token = token });
             }
 
@@ -39,10 +38,39 @@ namespace News.Controllers
         [HttpPost("createUser")]
         public IActionResult CreateUser([FromBody] CreateUserRequest request)
         {
+            var normalizedCpfCnpj = NormalizeCpfCnpj(request.CpfCnpj ?? string.Empty);
+
+            var emailExists = _context.Users.Any(u => u.Email.ToLower() == request.Email.ToLower());
+            if (emailExists)
+            {
+                return BadRequest(new { message = "Este e-mail ja esta cadastrado." });
+            }
+
+            var cpfExists = _context.Users.Any(u =>
+                u.CpfCnpj != null &&
+                u.CpfCnpj
+                    .Replace(".", string.Empty)
+                    .Replace("-", string.Empty)
+                    .Replace("/", string.Empty)
+                    .Replace(" ", string.Empty)
+                    .Replace("(", string.Empty)
+                    .Replace(")", string.Empty) == normalizedCpfCnpj);
+            if (cpfExists)
+            {
+                return BadRequest(new { message = "Este CPF/CNPJ ja esta cadastrado." });
+            }
+
             var user = new User
             {
                 Id = Guid.NewGuid(),
-                Email = request.Email
+                Email = request.Email.Trim(),
+                CpfCnpj = request.CpfCnpj?.Trim(),
+                Nome = request.Nome?.Trim(),
+                Telefone = request.Telefone?.Trim(),
+                Senha = request.Senha,
+                Sexo = request.Sexo?.Trim(),
+                Ativo = request.Ativo,
+                DataAtualizacao = DateTime.UtcNow
             };
 
             _context.Users.Add(user);
@@ -51,9 +79,26 @@ namespace News.Controllers
             return Ok(user);
         }
 
+        public class LoginRequest
+        {
+            public string Login { get; set; } = string.Empty;
+            public string Password { get; set; } = string.Empty;
+        }
+
         public class CreateUserRequest
         {
-            public string Email { get; set; }
+            public string Email { get; set; } = string.Empty;
+            public string? CpfCnpj { get; set; }
+            public string? Nome { get; set; }
+            public string? Telefone { get; set; }
+            public string Senha { get; set; } = string.Empty;
+            public string? Sexo { get; set; }
+            public bool Ativo { get; set; } = true;
+        }
+
+        private static string NormalizeCpfCnpj(string value)
+        {
+            return new string(value.Where(char.IsDigit).ToArray());
         }
 
     }

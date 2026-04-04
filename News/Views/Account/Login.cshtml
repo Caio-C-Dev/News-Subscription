@@ -15,15 +15,15 @@
                     <div class="alert alert-success">@successMessage</div>
                 }
 
-                <form asp-action="Login" method="post">
+                <form asp-controller="Account" asp-action="Login" method="post">
                     @Html.AntiForgeryToken()
 
                     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
                     <div class="mb-3">
-                        <label asp-for="Email" class="form-label"></label>
-                        <input asp-for="Email" class="form-control" />
-                        <span asp-validation-for="Email" class="text-danger"></span>
+                        <label asp-for="Login" class="form-label"></label>
+                        <input asp-for="Login" class="form-control" />
+                        <span asp-validation-for="Login" class="text-danger"></span>
                     </div>
 
                     <div class="mb-3">
@@ -37,7 +37,7 @@
 
                 <div class="mt-3 text-center">
                     <span>Nao possui conta?</span>
-                    <a asp-action="Register" class="ms-1">Cadastrar</a>
+                    <a asp-controller="Account" asp-action="Register" class="ms-1">Cadastrar</a>
                 </div>
             </div>
         </div>

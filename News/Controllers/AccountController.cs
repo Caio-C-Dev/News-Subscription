@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using News.Application.Interface;
 using News.Data;
 using News.Domain.Entities;
@@ -28,6 +27,8 @@ namespace News.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Login(LoginViewModel model)
         {
+            HttpContext.Session.Remove("LoggedUser");
+
             if (!ModelState.IsValid)
             {
                 return View(model);
@@ -35,12 +36,14 @@ namespace News.Controllers
 
             try
             {
-                _userService.Login(model.Email, model.Password);
-                TempData["UserEmail"] = model.Email;
-                return RedirectToAction(nameof(Home));
+                _userService.Login(model.Login, model.Password);
+                HttpContext.Session.SetString("LoggedUser", model.Login.Trim());
+                TempData["UserEmail"] = model.Login.Trim();
+                return RedirectToAction(nameof(Contratar));
             }
             catch (Exception ex)
             {
+                HttpContext.Session.Remove("LoggedUser");
                 ModelState.AddModelError(string.Empty, ex.Message);
                 return View(model);
             }
@@ -62,6 +65,9 @@ namespace News.Controllers
             }
 
             var email = model.Email.Trim();
+            var cpfCnpj = model.CpfCnpj.Trim();
+            var normalizedCpfCnpj = NormalizeCpfCnpj(cpfCnpj);
+
             var userExists = _context.Users.Any(u => u.Email.ToLower() == email.ToLower());
             if (userExists)
             {
@@ -69,10 +75,32 @@ namespace News.Controllers
                 return View(model);
             }
 
+            var cpfExists = _context.Users.Any(u =>
+                u.CpfCnpj != null &&
+                u.CpfCnpj
+                    .Replace(".", string.Empty)
+                    .Replace("-", string.Empty)
+                    .Replace("/", string.Empty)
+                    .Replace(" ", string.Empty)
+                    .Replace("(", string.Empty)
+                    .Replace(")", string.Empty) == normalizedCpfCnpj);
+            if (cpfExists)
+            {
+                ModelState.AddModelError(nameof(model.CpfCnpj), "Este CPF/CNPJ ja esta cadastrado.");
+                return View(model);
+            }
+
             var user = new User
             {
                 Id = Guid.NewGuid(),
-                Email = email
+                Email = email,
+                CpfCnpj = cpfCnpj,
+                Nome = model.Nome.Trim(),
+                Telefone = model.Telefone?.Trim(),
+                Senha = model.Senha,
+                Sexo = model.Sexo?.Trim(),
+                Ativo = model.Ativo,
+                DataAtualizacao = DateTime.UtcNow
             };
 
             _context.Users.Add(user);
@@ -83,10 +111,53 @@ namespace News.Controllers
         }
 
         [HttpGet]
+        public IActionResult Contratar()
+        {
+            var loggedUser = HttpContext.Session.GetString("LoggedUser");
+            if (string.IsNullOrWhiteSpace(loggedUser))
+            {
+                return RedirectToAction(nameof(Login));
+            }
+
+            var user = GetActiveUserByLogin(loggedUser);
+            if (user is null)
+            {
+                HttpContext.Session.Remove("LoggedUser");
+                return RedirectToAction(nameof(Login));
+            }
+
+            ViewBag.UserEmail = user.Email;
+            return View("Home");
+        }
+
+        [HttpGet]
         public IActionResult Home()
         {
-            ViewBag.UserEmail = TempData["UserEmail"]?.ToString();
-            return View();
+            return RedirectToAction(nameof(Contratar));
+        }
+
+        private User? GetActiveUserByLogin(string login)
+        {
+            var normalizedLogin = login.Trim().ToLower();
+            var normalizedCpfCnpj = NormalizeCpfCnpj(login);
+            var canUseCpfCnpj = normalizedCpfCnpj.Length == 11 || normalizedCpfCnpj.Length == 14;
+
+            return _context.Users.FirstOrDefault(u =>
+                u.Ativo &&
+                ((u.Email != null && u.Email.ToLower() == normalizedLogin) ||
+                (canUseCpfCnpj && u.CpfCnpj != null &&
+                 u.CpfCnpj
+                    .Replace(".", string.Empty)
+                    .Replace("-", string.Empty)
+                    .Replace("/", string.Empty)
+                    .Replace(" ", string.Empty)
+                    .Replace("(", string.Empty)
+                    .Replace(")", string.Empty) == normalizedCpfCnpj)));
+        }
+
+        private static string NormalizeCpfCnpj(string value)
+        {
+            return new string(value.Where(char.IsDigit).ToArray());
         }
     }
 }

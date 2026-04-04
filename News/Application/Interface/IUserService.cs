@@ -2,6 +2,6 @@
 {
     public interface IUserService
     {
-        string Login(string email, string password);
+        string Login(string login, string password);
     }
 }
