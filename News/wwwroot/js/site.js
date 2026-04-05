@@ -2,3 +2,6 @@
 // for details on configuring this project to bundle and minify static web assets.
 
 // Write your JavaScript code.
+
+// Script placeholder for site interactions.
+// The site now uses a single dark theme and does not support theme switching.

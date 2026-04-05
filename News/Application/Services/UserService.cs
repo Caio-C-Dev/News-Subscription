@@ -1,5 +1,6 @@
-﻿using News.Data;
-using News.Application.Interface;
+﻿using News.Application.Interface;
+using News.Data;
+using News.Domain.Entities;
 
 namespace News.Application.Services
 {
@@ -12,7 +13,7 @@ namespace News.Application.Services
             _context = context;
         }
 
-        public string Login(string login, string password)
+        public User Authenticate(string login, string password)
         {
             var normalizedLogin = (login ?? string.Empty).Trim();
             var normalizedCpfCnpj = NormalizeCpfCnpj(normalizedLogin);
@@ -46,17 +47,22 @@ namespace News.Application.Services
                 throw new Exception("Usuario inativo.");
             }
 
-            // Rejeitar usuário sem senha configurada
             if (string.IsNullOrEmpty(user.Senha))
             {
                 throw new Exception("Senha nao configurada. Contate o administrador.");
             }
 
-            // Validação case-sensitive da senha
             if (user.Senha != password)
             {
                 throw new Exception("Credenciais invalidas.");
             }
+
+            return user;
+        }
+
+        public string Login(string login, string password)
+        {
+            var user = Authenticate(login, password);
             return $"fake-jwt-token-{user.Id}";
         }
 

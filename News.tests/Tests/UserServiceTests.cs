@@ -18,7 +18,7 @@ namespace News.Tests
         }
 
         [Fact]
-        public void Login_ByEmail_ValidCredentials_ReturnsToken()
+        public void Authenticate_ByEmail_ValidCredentials_ReturnsUser()
         {
             using var context = CreateContext();
             context.Users.Add(new User
@@ -32,13 +32,14 @@ namespace News.Tests
             context.SaveChanges();
 
             var service = new UserService(context);
-            var token = service.Login("admin@email.com", "123456");
+            var user = service.Authenticate("admin@email.com", "123456");
 
-            Assert.NotNull(token);
+            Assert.NotNull(user);
+            Assert.Equal("admin@email.com", user.Email);
         }
 
         [Fact]
-        public void Login_ByCpf_ValidCredentials_ReturnsToken()
+        public void Authenticate_ByCpf_ValidCredentials_ReturnsUser()
         {
             using var context = CreateContext();
             context.Users.Add(new User
@@ -52,13 +53,14 @@ namespace News.Tests
             context.SaveChanges();
 
             var service = new UserService(context);
-            var token = service.Login("123.456.789-01", "123456");
+            var user = service.Authenticate("123.456.789-01", "123456");
 
-            Assert.NotNull(token);
+            Assert.NotNull(user);
+            Assert.Equal("12345678901", user.CpfCnpj);
         }
 
         [Fact]
-        public void Login_InactiveUser_ThrowsException()
+        public void Authenticate_InactiveUser_ThrowsException()
         {
             using var context = CreateContext();
             context.Users.Add(new User
@@ -72,7 +74,34 @@ namespace News.Tests
             context.SaveChanges();
 
             var service = new UserService(context);
-            Assert.Throws<Exception>(() => service.Login("admin@email.com", "123456"));
+            Assert.Throws<Exception>(() => service.Authenticate("admin@email.com", "123456"));
+        }
+
+        [Fact]
+        public void Authenticate_InvalidCredentials_ThrowsException()
+        {
+            using var context = CreateContext();
+            context.Users.Add(new User
+            {
+                Id = Guid.NewGuid(),
+                Email = "admin@email.com",
+                CpfCnpj = "12345678901",
+                Senha = "123456",
+                Ativo = true
+            });
+            context.SaveChanges();
+
+            var service = new UserService(context);
+            Assert.Throws<Exception>(() => service.Authenticate("admin@email.com", "wrongpassword"));
+        }
+
+        [Fact]
+        public void Authenticate_UserNotFound_ThrowsException()
+        {
+            using var context = CreateContext();
+
+            var service = new UserService(context);
+            Assert.Throws<Exception>(() => service.Authenticate("nonexistent@email.com", "123456"));
         }
     }
 

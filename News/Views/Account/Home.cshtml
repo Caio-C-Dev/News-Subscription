@@ -1,38 +1,274 @@
 @{
-    ViewData["Title"] = "Contratar";
+    ViewData["Title"] = "Produtos";
     var userEmail = ViewBag.UserEmail as string;
+    var userName = ViewBag.UserName as string;
 }
 
-<div class="mb-4">
-    <h1 class="h3">Escolha seu plano</h1>
-    @if (!string.IsNullOrWhiteSpace(userEmail))
+<div class="mb-4 fade-in">
+    <h1 class="h3 text-primary-blue">News Christian</h1>
+    <p class="text-muted mb-2">Receba notícias do mundo cristão, versículos diários, apoio a missionários e relatos de visita.</p>
+    <div class="d-flex flex-column flex-sm-row align-items-start gap-3">
+        <p class="text-muted">A tua graça me basta</p>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(userName))
     {
-        <p class="text-muted">Usuario logado: <strong>@userEmail</strong></p>
+        <p class="text-muted mt-3 mb-0">Usuário logado: <strong class="text-primary-blue">@userName</strong></p>
     }
     else
     {
-        <p class="text-muted">Selecione um plano para continuar.</p>
+        <p class="text-muted mt-3 mb-0">Assine para receber conteúdo exclusivo cristão.</p>
     }
 </div>
 
-<div class="row g-3">
-    <div class="col-md-6">
-        <div class="card h-100 border-primary">
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card pricing-card">
             <div class="card-body d-flex flex-column">
-                <h2 class="h5">Plano Mensal</h2>
-                <p class="text-muted">Ideal para quem quer flexibilidade e pagamento mes a mes.</p>
-                <button class="btn btn-outline-primary mt-auto" type="button">Escolher Mensal</button>
+                <h2 class="card-title">Assinatura Mensal</h2>
+                <p class="card-text">Receba diariamente notícias cristãs, versículos e orações curadas para sua fé.</p>
+                <div class="price">R$ 4,99 <span class="fs-5 fw-medium">/mês</span></div>
+                <ul class="pricing-list">
+                    <li>Versículos do dia direto no seu e-mail</li>
+                    <li>Relatos de missões e visitas de missionários</li>
+                    <li>Apoio a projetos missionários</li>
+                </ul>
+                <button class="btn btn-gold mt-4" type="button" data-plan="Assinatura Mensal - R$ 4,99/mês" data-bs-toggle="modal" data-bs-target="#paymentModal">Assinar Mensal</button>
             </div>
         </div>
     </div>
 
-    <div class="col-md-6">
-        <div class="card h-100 border-success">
+    <div class="col-md-4">
+        <div class="card pricing-card featured">
             <div class="card-body d-flex flex-column">
-                <h2 class="h5">Plano Anual</h2>
-                <p class="text-muted">Melhor custo-beneficio para contratos de longo prazo.</p>
-                <button class="btn btn-outline-success mt-auto" type="button">Escolher Anual</button>
+                <span class="badge rounded-pill bg-accent-gold text-dark mb-3">O mais vantajoso</span>
+                <h2 class="card-title">Assinatura Anual</h2>
+                <p class="card-text">Conteúdo exclusivo para quem quer fortalecer a fé o ano inteiro.</p>
+                <div class="price text-primary-blue">R$ 49,99 <span class="fs-5 fw-medium">/ano</span></div>
+                <ul class="pricing-list">
+                    <li>Boletins semanais e reflexões espirituais</li>
+                    <li>Histórias de apoio missionário</li>
+                    <li>Conteúdo exclusivo para assinantes</li>
+                </ul>
+                <button class="btn btn-outline-primary mt-4" type="button" data-plan="Assinatura Anual - R$ 49,99/ano" data-bs-toggle="modal" data-bs-target="#paymentModal">Assinar Anual</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card pricing-card">
+            <div class="card-body d-flex flex-column">
+                <h2 class="card-title">Conforme determinou em seu coração</h2>
+                <p class="card-text">Cada um dê conforme determinou em seu coração, não com pesar ou por obrigação, pois Deus ama quem dá com alegria. 2 CO 9:7,8</p>
+                <div class="price">Valor livre</div>
+                <ul class="pricing-list">
+                    <li>Doação única ou recorrente</li>
+                    <li>Apoio direto aos projetos cristãos</li>
+                    <li>Escolha o valor que desejar</li>
+                </ul>
+                <button class="btn btn-outline-primary mt-4" type="button" data-bs-toggle="modal" data-bs-target="#donationModal">Doe Quanto Quiser</button>
             </div>
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="paymentModalLabel">Pagamento</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <strong class="text-primary-blue">Produto escolhido:</strong>
+                    <span id="selectedProduct" class="text-primary-blue">Nenhum</span>
+                </div>
+
+                <div class="btn-group mb-4" role="group" aria-label="Forma de pagamento">
+                    <button type="button" class="btn btn-outline-primary active" id="pixButton">PIX</button>
+                    <button type="button" class="btn btn-outline-secondary" id="cardButton">Cartão de crédito</button>
+                </div>
+
+                <div id="pixContent" class="payment-section">
+                    <p>Use o QR Code abaixo para pagar via PIX:</p>
+                    <div class="border rounded p-4 text-center bg-light">
+                        <div class="mb-3"><strong>QR Code PIX</strong></div>
+                        <div class="d-inline-block p-4 bg-white border rounded">
+                            <div class="mb-2"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Crect width='180' height='180' fill='%23f8f9fa' stroke='%23333'/%3E%3Ctext x='50%25' y='50%25' fill='%23333' font-size='14' font-family='Arial' dominant-baseline='middle' text-anchor='middle'%3EPIX QR Code%3C/text%3E%3C/svg%3E" alt="QR Code PIX" /></div>
+                            <p class="mb-1">Chave PIX: 123e4567-e89b-12d3-a456-426614174000</p>
+                            <small class="text-muted">Aproxime a câmera ou utilize seu app bancário.</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="cardContent" class="payment-section d-none">
+                    <p>Preencha os dados do cartão de crédito:</p>
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">Nome do titular</label>
+                            <input type="text" class="form-control" placeholder="Nome como no cartão" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Número do cartão</label>
+                            <input type="text" class="form-control" placeholder="0000 0000 0000 0000" />
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Validade</label>
+                                <input type="text" class="form-control" placeholder="MM/AA" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">CVV</label>
+                                <input type="text" class="form-control" placeholder="123" />
+                            </div>
+                        </div>
+                        <div class="mb-3 mt-3">
+                            <label class="form-label">CPF do titular</label>
+                            <input type="text" class="form-control" placeholder="000.000.000-00" />
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-primary">Confirmar pagamento</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="donationModal" tabindex="-1" aria-labelledby="donationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="donationModalLabel">Doação - Conforme determinou em seu coração</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="panel-header mb-4">
+                    <h2>Contribua agora</h2>
+                    <p>Escolha como deseja doar</p>
+                </div>
+                <div class="toggle-group mb-4">
+                    <button class="toggle-btn active" id="uniqueDonation">ÚNICA</button>
+                    <button class="toggle-btn" id="monthlyDonation">MENSAL</button>
+                </div>
+                <div class="toggle-group mb-4">
+                    <button class="toggle-btn active" id="pixDonation">PIX</button>
+                    <button class="toggle-btn" id="cardDonation">Cartão de crédito</button>
+                </div>
+                <div class="donation-amounts mb-4">
+                    <button class="amount-btn active" data-value="30">R$ 30,00</button>
+                    <button class="amount-btn" data-value="60">R$ 60,00</button>
+                    <button class="amount-btn" id="otherAmount">Outro valor</button>
+                </div>
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control" id="donorName" placeholder="Nome" />
+                    <label for="donorName">Nome</label>
+                </div>
+                <div class="form-floating mb-3">
+                    <input type="email" class="form-control" id="donorEmail" placeholder="E-mail" />
+                    <label for="donorEmail">E-mail</label>
+                </div>
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control" id="donorCpf" placeholder="CPF" />
+                    <label for="donorCpf">CPF</label>
+                </div>
+                <div class="donation-summary">
+                    <div>
+                        <span class="summary-label">Sua doação</span>
+                        <strong id="donationValue">R$ 30,00</strong>
+                    </div>
+                    <small>Transação segura e transparente.</small>
+                </div>
+                <button class="btn btn-gold w-100">Contribuir agora</button>
+                <p class="donation-note mt-3">Seus dados são usados apenas para processar a doação e enviar recibo.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Payment Modal for subscriptions
+            var paymentModal = document.getElementById('paymentModal');
+            var selectedProduct = document.getElementById('selectedProduct');
+            var pixContent = document.getElementById('pixContent');
+            var cardContent = document.getElementById('cardContent');
+            var pixButton = document.getElementById('pixButton');
+            var cardButton = document.getElementById('cardButton');
+
+            paymentModal.addEventListener('show.bs.modal', function (event) {
+                var button = event.relatedTarget;
+                var plan = button.getAttribute('data-plan');
+                selectedProduct.textContent = plan;
+                showPix();
+            });
+
+            pixButton.addEventListener('click', showPix);
+            cardButton.addEventListener('click', showCard);
+
+            function showPix() {
+                pixContent.classList.remove('d-none');
+                cardContent.classList.add('d-none');
+                pixButton.classList.add('active');
+                cardButton.classList.remove('active');
+            }
+
+            function showCard() {
+                pixContent.classList.add('d-none');
+                cardContent.classList.remove('d-none');
+                pixButton.classList.remove('active');
+                cardButton.classList.add('active');
+            }
+
+            // Donation Modal
+            var donationModal = document.getElementById('donationModal');
+            var uniqueDonation = document.getElementById('uniqueDonation');
+            var monthlyDonation = document.getElementById('monthlyDonation');
+            var pixDonation = document.getElementById('pixDonation');
+            var cardDonation = document.getElementById('cardDonation');
+            var amountBtns = document.querySelectorAll('.amount-btn');
+            var donationValue = document.getElementById('donationValue');
+            var otherAmount = document.getElementById('otherAmount');
+
+            // Toggle buttons for donation type
+            uniqueDonation.addEventListener('click', function() {
+                uniqueDonation.classList.add('active');
+                monthlyDonation.classList.remove('active');
+            });
+
+            monthlyDonation.addEventListener('click', function() {
+                monthlyDonation.classList.add('active');
+                uniqueDonation.classList.remove('active');
+            });
+
+            // Toggle buttons for payment method
+            pixDonation.addEventListener('click', function() {
+                pixDonation.classList.add('active');
+                cardDonation.classList.remove('active');
+            });
+
+            cardDonation.addEventListener('click', function() {
+                cardDonation.classList.add('active');
+                pixDonation.classList.remove('active');
+            });
+
+            // Amount selection
+            amountBtns.forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    amountBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    var value = btn.getAttribute('data-value');
+                    if (value) {
+                        donationValue.textContent = 'R$ ' + value + ',00';
+                    } else {
+                        // For "Outro valor", prompt or something, but for now keep as is
+                        donationValue.textContent = 'Valor personalizado';
+                    }
+                });
+            });
+        });
+    </script>
+}

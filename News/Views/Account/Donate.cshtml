@@ -1,0 +1,127 @@
+@{
+    ViewData["Title"] = "Doação";
+    var userEmail = ViewBag.UserEmail as string;
+    var userName = ViewBag.UserName as string;
+}
+
+<section class="donation-hero">
+    <div class="container">
+        <div class="hero-grid">
+            <div class="hero-copy">
+                <span class="text-accent-gold small-caps">Plano de Doação</span>
+                <h1>A tua graça me basta!</h1>
+                <p class="hero-text">Doe para apoiar versículos diários, notícias cristãs, missionários em campo e visitas a comunidades.</p>
+                <div class="hero-badges">
+                    <span>Frequência única</span>
+                    <span>Apoio missionário</span>
+                    <span>Conteúdo cristão</span>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(userName))
+                {
+                    <p class="text-muted mt-4">Obrigado por estar conosco, <strong class="text-primary-blue">@userName</strong>.</p>
+                }
+            </div>
+            <div class="donation-panel">
+                <div class="panel-header">
+                    <h2>Contribua agora</h2>
+                    <p>Escolha como deseja doar</p>
+                </div>
+                <div class="toggle-group mb-4">
+                    <button class="toggle-btn active">ÚNICA</button>
+                    <button class="toggle-btn">MENSAL</button>
+                </div>
+                <div class="toggle-group mb-4">
+                    <button class="toggle-btn active">PIX</button>
+                    <button class="toggle-btn">Cartão de crédito</button>
+                </div>
+                <div class="donation-amounts mb-4">
+                    <button class="amount-btn active">R$ 30,00</button>
+                    <button class="amount-btn">R$ 60,00</button>
+                    <button class="amount-btn">Outro valor</button>
+                </div>
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control" id="donorName" placeholder="Nome" />
+                    <label for="donorName">Nome</label>
+                </div>
+                <div class="form-floating mb-3">
+                    <input type="email" class="form-control" id="donorEmail" placeholder="E-mail" />
+                    <label for="donorEmail">E-mail</label>
+                </div>
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control" id="donorCpf" placeholder="CPF" />
+                    <label for="donorCpf">CPF</label>
+                </div>
+                <div class="donation-summary">
+                    <div>
+                        <span class="summary-label">Sua doação</span>
+                        <strong>R$ 30,00</strong>
+                    </div>
+                    <small>Transação segura e transparente.</small>
+                </div>
+                <button class="btn btn-gold w-100">Contribuir agora</button>
+                <p class="donation-note mt-3">Seus dados são usados apenas para processar a doação e enviar recibo.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="donation-plans container">
+    <div class="plans-header mb-4">
+        <h2>Escolha seu propósito</h2>
+        <p>Selecione um plano que represente sua doação ao trabalho cristão.</p>
+    </div>
+    <div class="row gy-4">
+        <div class="col-lg-6">
+            <article class="purpose-card">
+                <div class="purpose-image purpose-water"></div>
+                <div class="purpose-body">
+                    <span class="text-accent-gold">Água</span>
+                    <p>A sua doação nos ajuda a levar água potável e esperança a comunidades que precisam.</p>
+                    <div class="purpose-meta">
+                        <button class="btn btn-outline-primary">Escolher</button>
+                        <strong>R$ 30 / mês</strong>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <div class="col-lg-6">
+            <article class="purpose-card">
+                <div class="purpose-image purpose-food"></div>
+                <div class="purpose-body">
+                    <span class="text-accent-gold">Alimento</span>
+                    <p>A sua doação nos ajuda a levar alimentos e apoio para famílias em situação de vulnerabilidade.</p>
+                    <div class="purpose-meta">
+                        <button class="btn btn-outline-primary">Escolher</button>
+                        <strong>R$ 50 / mês</strong>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <div class="col-lg-6">
+            <article class="purpose-card">
+                <div class="purpose-image purpose-education"></div>
+                <div class="purpose-body">
+                    <span class="text-accent-gold">Educação</span>
+                    <p>Sua doação ajuda a levar educação e ensino cristão para crianças e jovens.</p>
+                    <div class="purpose-meta">
+                        <button class="btn btn-outline-primary">Escolher</button>
+                        <strong>R$ 100 / mês</strong>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <div class="col-lg-6">
+            <article class="purpose-card">
+                <div class="purpose-image purpose-others"></div>
+                <div class="purpose-body">
+                    <span class="text-accent-gold">Outros</span>
+                    <p>Escolha um valor livre para apoiar projetos missionários e iniciativas de impacto.</p>
+                    <div class="purpose-meta">
+                        <button class="btn btn-outline-primary">Outro valor</button>
+                        <strong>Valor livre</strong>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>

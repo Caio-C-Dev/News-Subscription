@@ -6,7 +6,6 @@ using News.Data;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddRazorPages();
 builder.Services.AddControllers();
 builder.Services.AddControllersWithViews();
 builder.Services.AddSession();
@@ -45,6 +44,5 @@ app.MapControllerRoute(
     pattern: "{controller=Account}/{action=Login}/{id?}");
 
 app.MapControllers(); // API Controllers
-app.MapRazorPages(); // Razor Pages por último
 
 app.Run();
